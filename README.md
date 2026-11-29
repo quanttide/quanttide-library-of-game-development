@@ -9,7 +9,7 @@ QuantTide Library of Game Development
 | 目录 | 内容 |
 |------|------|
 | `taptap/` | TapTap 上架参考：通道、流程、资质、物料、包体与 MCP 工具 |
-| `default/` | 虚拟玩家智能体参考：与实验室主线同思路的 GitHub 开源项目查证 |
+| `playtester/` | 虚拟玩家智能体参考：与实验室主线同思路的 GitHub 开源项目查证，附四个入选项目的精读拆解 |
 
 ## 许可
 
