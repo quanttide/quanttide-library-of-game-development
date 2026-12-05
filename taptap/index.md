@@ -137,7 +137,10 @@ function showAd() { ad.show().catch(() => ad.load().then(() => ad.show()).catch(
 - 应用创建时没选包体类型，上传 H5 包报 422「该应用类型不支持上传 H5 包体…创建时未选择类型」：先 `qualification save-qualification-draft` 存 `app_features.package_types:["h5"]` 再传
 - 资料写入 read-before-write：`app get-module` 取 `current_value` 当 `expected`，`app save-changes` 先 `--dry-run` 再 `--yes`；图片值必须 `{url, info}` 且 info 五项（size/format/width/height/image_ave.rgb）齐全，缺一项 400；首页推荐语 ≤25 字
 - 资质命令族：`qualification save-qualification-draft`（类型声明、app_features 事实、AI 声明最小输入 `provide_aigc_service=false`+`package_types`）、`save-age-grade`/`submit-age-grade`（8/12/16，提交是 high-risk-write，须用户确认）、H5 备案 `save-h5-game-filing`/`submit-h5-game-filing`、小游戏隐私 `prepare-mini-app-privacy`/`submit-mini-app-privacy`
-- 提审：`app precheck-review`（预检）→ `app submit-review`；预检返回的 blockers/warnings 就是真实卡点，别拿文档猜
+- 换包体前必须有未发布草稿：`app select-package` 在没有草稿时直接 422「当前应用还没有草稿版本」，顺序是 `upload-h5-package` → `app create-draft` → `app list-packages` 读绑定 → `select-package`；上传成功只代表包体 ready
+- 提审三步：`app prepare-review-snapshot` → `app precheck-review`（与提交同一个 `release_schedule`）→ `app submit-review`；预检返回的 blockers/warnings 就是真实卡点，别拿文档猜
+- 三步与 `save-changes`、`upload` 都要带固定 `--idempotency-key`：`submit-review` 不带时接口照样回 `{"status":"reviewing"}`，但版本日志不落 `review_submitted`，后台看起来像没提交成功；重试沿用同一个 key
+- 广告位：`taptap-cli mini-app-ad get-config --dev-id <id> --app-id <id>` 返回 `status`（inactive 带 `activation_url`）、`ad_spaces[].space_id`、与当前方向匹配的 `selected_space_id`；广告位编号是平台内标识，可进档案，账号凭据不可
 - 自测二维码（提审包与自测包分开）：`taptap-cli test-qr-code --app-id <id> --dev-id <id> --data '{"package_id":<包id>}' --output <png>`
 
 **MCP `@taptap/instant-games-open-mcp`（v1.24.15，上传/发布已废弃）**：认证（OAuth 2.0 设备码流，扫码落 token）、素材与资料（`upload_image`、`update_app_info`）、查状态（`get_app_status`：0 未发布 / 1 审核中 / 2 审核失败 / 3 已上线）、`create_app`/`list_developers_and_apps`/`select_app`、排行榜/云存档/分享/联机/广告接入仍可用；**`prepare_h5_upload`→`upload_h5_game` 已废弃，见上「交付两步」**。
