@@ -139,7 +139,8 @@ function showAd() { ad.show().catch(() => ad.load().then(() => ad.show()).catch(
 - 资质命令族：`qualification save-qualification-draft`（类型声明、app_features 事实、AI 声明最小输入 `provide_aigc_service=false`+`package_types`）、`save-age-grade`/`submit-age-grade`（8/12/16，提交是 high-risk-write，须用户确认）、H5 备案 `save-h5-game-filing`/`submit-h5-game-filing`、小游戏隐私 `prepare-mini-app-privacy`/`submit-mini-app-privacy`
 - 换包体前必须有未发布草稿：`app select-package` 在没有草稿时直接 422「当前应用还没有草稿版本」，顺序是 `upload-h5-package` → `app create-draft` → `app list-packages` 读绑定 → `select-package`；上传成功只代表包体 ready
 - 提审三步：`app prepare-review-snapshot` → `app precheck-review`（与提交同一个 `release_schedule`）→ `app submit-review`；预检返回的 blockers/warnings 就是真实卡点，别拿文档猜
-- 三步与 `save-changes`、`upload` 都要带固定 `--idempotency-key`：`submit-review` 不带时接口照样回 `{"status":"reviewing"}`，但版本日志不落 `review_submitted`，后台看起来像没提交成功；重试沿用同一个 key
+- 三步与 `save-changes`、`upload` 都要带 `--idempotency-key`：`submit-review` 不带时接口照样回 `{"status":"reviewing"}`，但版本日志不落 `review_submitted`，后台看起来像没提交成功；重试沿用同一个 key
+- 键按**发版批次**派生，不要按日期写死：同一天发第二版时，日期键会被当成第一版的重试，CLI 原样返回上一版的 `h5PackageId` / `version_id`，`ok: true` 却什么都没上传
 - 广告位：`taptap-cli mini-app-ad get-config --dev-id <id> --app-id <id>` 返回 `status`（inactive 带 `activation_url`）、`ad_spaces[].space_id`、与当前方向匹配的 `selected_space_id`；广告位编号是平台内标识，可进档案，账号凭据不可
 - 自测二维码（提审包与自测包分开）：`taptap-cli test-qr-code --app-id <id> --dev-id <id> --data '{"package_id":<包id>}' --output <png>`
 
